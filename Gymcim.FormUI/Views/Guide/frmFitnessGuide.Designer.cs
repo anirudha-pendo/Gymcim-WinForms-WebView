@@ -56,7 +56,6 @@
             this.webViewGuide.Location = new System.Drawing.Point(23, 63);
             this.webViewGuide.Name = "webViewGuide";
             this.webViewGuide.Size = new System.Drawing.Size(754, 364);
-            this.webViewGuide.Source = new System.Uri("https://books.toscrape.com/", System.UriKind.Absolute);
             this.webViewGuide.TabIndex = 1;
             // 
             // frmFitnessGuide

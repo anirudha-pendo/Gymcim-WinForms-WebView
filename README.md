@@ -6,7 +6,7 @@ C# DevFramework (N-Layer Architecture) - Gym management desktop (Winform .NET Fr
 - MS SQL Database
 - Role based authentication
 - Event Log
-- Fitness guide: a web page shown in a WebView2 control
+- Fitness guide: local HTML pages shown in a WebView2 control
 
 ## Packages
 - Entity Framework ORM
@@ -34,9 +34,19 @@ Seeded logins:
 ### Fitness guide (WebView2)
 After you sign in, click the **FİTNESS REHBERİ** tile on the home screen (middle column, bottom row). It opens the
 `frmFitnessGuide` form (`Gymcim.FormUI/Views/Guide`). That form holds one WebView2 control, `webViewGuide`, placed in
-the designer file. It shows a public multi-page test catalogue with no Content-Security-Policy, so the Pendo web agent can load:
-https://books.toscrape.com/. **Ana Sayfa** goes back to the home screen. The
-page needs internet access and the Microsoft Edge WebView2 Runtime, which Windows 10 and 11 already include.
+the designer file. When the form loads, `frmFitnessGuide.cs` maps the virtual host `gymcim.app` to the `WebContent`
+folder next to the app (WebView2 `SetVirtualHostNameToFolderMapping`) and opens https://gymcim.app/index.html.
+The pages are plain HTML owned by this repo, in `Gymcim.FormUI/WebContent`, and copied to the build output:
+
+| Page | What it shows |
+|---|---|
+| `index.html` | Fitness guide home with a starter routine |
+| `classes.html` | Class schedule table with a **Book this class** button per row |
+| `plans.html` | Membership plans with a **Choose plan** button each, and a small request form |
+
+Every page links to the other two and uses `site.css`. There are no external scripts, fonts or Content-Security-Policy.
+**Ana Sayfa** goes back to the home screen. The pages need no internet access, only the Microsoft Edge WebView2
+Runtime, which Windows 10 and 11 already include.
 
 ## MS SQL Database
 [db_gymcim.sql](https://github.com/ahm3tcelik/GymcimDesktopFormApp/blob/main/db_gymcim.sql)

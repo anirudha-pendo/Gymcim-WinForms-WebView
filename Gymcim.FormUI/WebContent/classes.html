@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Gymcim Class Schedule</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <nav>
+    <a href="index.html">Fitness Guide</a>
+    <a href="classes.html" class="active">Class Schedule</a>
+    <a href="plans.html">Membership Plans</a>
+  </nav>
+  <main>
+    <h1>Class Schedule</h1>
+    <table>
+      <thead>
+        <tr><th>Class</th><th>Day</th><th>Time</th><th>Coach</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Spinning</td><td>Monday</td><td>07:00</td><td>Ayse</td><td><button type="button" class="book" data-class="Spinning">Book this class</button></td></tr>
+        <tr><td>Yoga</td><td>Tuesday</td><td>18:30</td><td>Mehmet</td><td><button type="button" class="book" data-class="Yoga">Book this class</button></td></tr>
+        <tr><td>CrossFit</td><td>Thursday</td><td>19:00</td><td>Can</td><td><button type="button" class="book" data-class="CrossFit">Book this class</button></td></tr>
+        <tr><td>Pilates</td><td>Saturday</td><td>10:00</td><td>Elif</td><td><button type="button" class="book" data-class="Pilates">Book this class</button></td></tr>
+      </tbody>
+    </table>
+    <p id="message" role="status"></p>
+  </main>
+  <script>
+    document.querySelectorAll("button.book").forEach(function (button) {
+      button.addEventListener("click", function () {
+        document.getElementById("message").textContent = "You booked " + button.dataset.class + ".";
+      });
+    });
+  </script>
+</body>
+</html>

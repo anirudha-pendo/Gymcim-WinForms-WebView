@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Gymcim Membership Plans</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <nav>
+    <a href="index.html">Fitness Guide</a>
+    <a href="classes.html">Class Schedule</a>
+    <a href="plans.html" class="active">Membership Plans</a>
+  </nav>
+  <main>
+    <h1>Membership Plans</h1>
+    <div class="plans">
+      <div class="plan">
+        <h2>Basic</h2>
+        <p>Gym floor access, weekdays.</p>
+        <button type="button" class="choose" data-plan="Basic">Choose plan</button>
+      </div>
+      <div class="plan">
+        <h2>Plus</h2>
+        <p>Gym floor and all group classes.</p>
+        <button type="button" class="choose" data-plan="Plus">Choose plan</button>
+      </div>
+      <div class="plan">
+        <h2>Premium</h2>
+        <p>Everything, plus a personal coach.</p>
+        <button type="button" class="choose" data-plan="Premium">Choose plan</button>
+      </div>
+    </div>
+    <form id="signup">
+      <h2>Ask about a plan</h2>
+      <label for="name">Name</label>
+      <input id="name" name="name" required>
+      <label for="email">E-mail</label>
+      <input id="email" name="email" type="email" required>
+      <button type="submit">Send request</button>
+    </form>
+    <p id="message" role="status"></p>
+  </main>
+  <script>
+    var message = document.getElementById("message");
+    document.querySelectorAll("button.choose").forEach(function (button) {
+      button.addEventListener("click", function () {
+        message.textContent = "You chose the " + button.dataset.plan + " plan.";
+      });
+    });
+    document.getElementById("signup").addEventListener("submit", function (event) {
+      event.preventDefault();
+      message.textContent = "Thanks, " + document.getElementById("name").value + ". We will e-mail you soon.";
+    });
+  </script>
+</body>
+</html>
