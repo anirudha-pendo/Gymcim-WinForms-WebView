@@ -3,6 +3,7 @@ using Gymcim.Business.DependencyResolvers.Ninject;
 using Gymcim.Business.Utilities;
 using Gymcim.Entities.Concrete;
 using Gymcim.FormUI.Utilities;
+using Pendo.Desktop;
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
@@ -13,10 +14,17 @@ namespace Gymcim.FormUI.Views.Customers
     {
         ICustomerService customerService;
         List<Customer> customers;
+        // Debounces customer_search_completed so it fires once per finished query, not per keystroke.
+        private Timer searchDebounceTimer;
+        private int lastSearchQueryLength;
+        private int lastSearchResultsCount;
         public frmCustomers()
         {
             InitializeComponent();
             customerService = InstanceFactory.GetInstance<ICustomerService>();
+            searchDebounceTimer = new Timer { Interval = 750 };
+            searchDebounceTimer.Tick += searchDebounceTimer_Tick;
+            FormClosed += (sender, e) => searchDebounceTimer.Dispose();
             BlockUnauthorizedViews();
         }
         private void BlockUnauthorizedViews()
@@ -53,6 +61,26 @@ namespace Gymcim.FormUI.Views.Customers
         private void tbxSearch_TextChanged(object sender, EventArgs e)
         {
             LoadCustomers(customerService.SearchByName(tbxSearch.Text.Trim()));
+
+            // Restart the debounce timer. Only the query length is kept, because customer names are personal data.
+            lastSearchQueryLength = tbxSearch.Text.Trim().Length;
+            lastSearchResultsCount = customers.Count;
+            searchDebounceTimer.Stop();
+            if (lastSearchQueryLength > 0)
+            {
+                searchDebounceTimer.Start();
+            }
+        }
+
+        private void searchDebounceTimer_Tick(object sender, EventArgs e)
+        {
+            // One-shot timer: stop it so the event fires once per finished query.
+            searchDebounceTimer.Stop();
+            PendoSdk.Track("customer_search_completed", new Dictionary<string, object>
+            {
+                { "query_length", lastSearchQueryLength },
+                { "results_count", lastSearchResultsCount }
+            });
         }
 
         private void tbxHome_Click(object sender, EventArgs e)
@@ -91,6 +119,15 @@ namespace Gymcim.FormUI.Views.Customers
                         customerService.Delete(customer, Session.currentUser);
                         customers.Remove(customer);
                         LoadCustomers(customers);
+                        // Track a customer that was deleted after the visitor confirmed.
+                        PendoSdk.Track("customer_deleted", new Dictionary<string, object>
+                        {
+                            { "CustomerID", customer.CustomerID },
+                            { "DaysLeft", customer.DaysLeft },
+                            { "Duration", customer.Duration },
+                            { "ScheduleID", customer.ScheduleID },
+                            { "remaining_customer_count", customers.Count }
+                        });
                         MessageBox.Show("Müşteri başarıyla silindi!", "Başarılı!");
                     } catch (Exception ex)
                     {

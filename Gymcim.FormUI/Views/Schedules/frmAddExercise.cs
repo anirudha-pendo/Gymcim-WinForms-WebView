@@ -3,6 +3,7 @@ using Gymcim.Business.DependencyResolvers.Ninject;
 using Gymcim.DataAccess.ValidationRules.FluentValidation;
 using Gymcim.Entities.Concrete;
 using Gymcim.FormUI.Utilities;
+using Pendo.Desktop;
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
@@ -71,6 +72,7 @@ namespace Gymcim.FormUI.Views.Schedules
                     GetDataFromViews();
                     ValidationTool.Validate(new ExerciseValidator(), exercise);
                     exerciseService.Update(exercise, Session.currentUser);
+                    TrackExerciseSaved("update");
                     MessageBox.Show("Egzersiz başarıyla güncellendi.", "Başarılı!");
                     this.Close();
 
@@ -89,6 +91,7 @@ namespace Gymcim.FormUI.Views.Schedules
                     GetDataFromViews();
                     ValidationTool.Validate(new ExerciseValidator(), exercise);
                     exerciseService.Add(exercise, Session.currentUser);
+                    TrackExerciseSaved("create");
                     MessageBox.Show("Egzersiz başarıyla oluşturuldu.", "Başarılı!");
                     this.Close();
                 } catch (Exception ex)
@@ -97,6 +100,20 @@ namespace Gymcim.FormUI.Views.Schedules
                     System.Diagnostics.Debug.WriteLine(ex.StackTrace);
                 }
             }
+        }
+
+        // Track an exercise that was saved to the schedule successfully.
+        private void TrackExerciseSaved(string operation)
+        {
+            PendoSdk.Track("exercise_saved", new Dictionary<string, object>
+            {
+                { "operation", operation },
+                { "ScheduleID", exercise.ScheduleID },
+                { "PartID", exercise.PartID },
+                { "ExerciseDay", exercise.ExerciseDay },
+                { "ExerciseSet", exercise.ExerciseSet },
+                { "ExerciseRep", exercise.ExerciseRep }
+            });
         }
 
         private void btnClose_Click(object sender, EventArgs e)

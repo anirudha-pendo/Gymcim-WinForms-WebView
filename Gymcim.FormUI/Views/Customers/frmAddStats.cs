@@ -3,7 +3,9 @@ using Gymcim.Business.DependencyResolvers.Ninject;
 using Gymcim.DataAccess.ValidationRules.FluentValidation;
 using Gymcim.Entities.Concrete;
 using Gymcim.FormUI.Utilities;
+using Pendo.Desktop;
 using System;
+using System.Collections.Generic;
 
 namespace Gymcim.FormUI.Views.Customers
 {
@@ -76,6 +78,7 @@ namespace Gymcim.FormUI.Views.Customers
             {
                 ValidationTool.Validate(new StatisticValidator(), statistic);
                 statisticService.Update(statistic, Session.currentUser);
+                TrackMeasurementSaved("update");
                 System.Windows.Forms.MessageBox.Show("İstatistik başarıyla güncellendi!", "Başarılı!");
                 this.Close();
 
@@ -93,6 +96,7 @@ namespace Gymcim.FormUI.Views.Customers
                 statistic.Customer = null;
                 ValidationTool.Validate(new StatisticValidator(), statistic);
                 statisticService.Add(statistic, Session.currentUser);
+                TrackMeasurementSaved("create");
                 System.Windows.Forms.MessageBox.Show("İstatistik başarıyla eklendi!", "Başarılı!");
                 this.Close();
 
@@ -101,6 +105,18 @@ namespace Gymcim.FormUI.Views.Customers
             {
                 System.Windows.Forms.MessageBox.Show("İstatistik eklenirken bir hata oluştu. '" + ex.Message + "'", "Hata!");
             }
+        }
+
+        // Track a body measurement record that was saved successfully.
+        private void TrackMeasurementSaved(string operation)
+        {
+            PendoSdk.Track("body_measurement_saved", new Dictionary<string, object>
+            {
+                { "operation", operation },
+                { "CustomerID", statistic.CustomerID },
+                { "StatisticID", statistic.StatisticID },
+                { "StatisticDate", statistic.StatisticDate }
+            });
         }
 
         private void btnClose_Click(object sender, EventArgs e)
