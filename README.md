@@ -34,8 +34,8 @@ Seeded logins:
 ### Fitness guide (WebView2)
 After you sign in, click the **FİTNESS REHBERİ** tile on the home screen (middle column, bottom row). It opens the
 `frmFitnessGuide` form (`Gymcim.FormUI/Views/Guide`). That form holds one WebView2 control, `webViewGuide`, placed in
-the designer file. It shows the WHO physical activity fact sheet:
-https://www.who.int/news-room/fact-sheets/detail/physical-activity. **Ana Sayfa** goes back to the home screen. The
+the designer file. It shows a public multi-page test catalogue with no Content-Security-Policy, so the Pendo web agent can load:
+https://books.toscrape.com/. **Ana Sayfa** goes back to the home screen. The
 page needs internet access and the Microsoft Edge WebView2 Runtime, which Windows 10 and 11 already include.
 
 ## MS SQL Database
