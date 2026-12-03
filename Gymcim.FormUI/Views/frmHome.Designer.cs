@@ -36,6 +36,7 @@
             this.tileLog = new MetroFramework.Controls.MetroTile();
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
             this.tileSchedule = new MetroFramework.Controls.MetroTile();
+            this.tileGuide = new MetroFramework.Controls.MetroTile();
             this.tableLayoutPanel1.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -141,6 +142,7 @@
             this.tableLayoutPanel1.Controls.Add(this.tileSettings, 0, 1);
             this.tableLayoutPanel1.Controls.Add(this.tileCustomers, 0, 0);
             this.tableLayoutPanel1.Controls.Add(this.tileSchedule, 1, 0);
+            this.tableLayoutPanel1.Controls.Add(this.tileGuide, 1, 1);
             this.tableLayoutPanel1.Location = new System.Drawing.Point(23, 63);
             this.tableLayoutPanel1.Name = "tableLayoutPanel1";
             this.tableLayoutPanel1.RowCount = 2;
@@ -159,8 +161,7 @@
             this.tileSchedule.AutoSize = true;
             this.tileSchedule.Location = new System.Drawing.Point(254, 3);
             this.tileSchedule.Name = "tileSchedule";
-            this.tableLayoutPanel1.SetRowSpan(this.tileSchedule, 2);
-            this.tileSchedule.Size = new System.Drawing.Size(245, 358);
+            this.tileSchedule.Size = new System.Drawing.Size(245, 176);
             this.tileSchedule.Style = MetroFramework.MetroColorStyle.Green;
             this.tileSchedule.TabIndex = 3;
             this.tileSchedule.Text = "ÇALIŞMA PROGRAMI";
@@ -171,6 +172,24 @@
             this.tileSchedule.UseSelectable = true;
             this.tileSchedule.UseTileImage = true;
             this.tileSchedule.Click += new System.EventHandler(this.tileSchedule_Click);
+            // 
+            // tileGuide
+            // 
+            this.tileGuide.ActiveControl = null;
+            this.tileGuide.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.tileGuide.AutoSize = true;
+            this.tileGuide.Location = new System.Drawing.Point(254, 185);
+            this.tileGuide.Name = "tileGuide";
+            this.tileGuide.Size = new System.Drawing.Size(245, 176);
+            this.tileGuide.Style = MetroFramework.MetroColorStyle.Orange;
+            this.tileGuide.TabIndex = 8;
+            this.tileGuide.Text = "FİTNESS REHBERİ";
+            this.tileGuide.TileTextFontSize = MetroFramework.MetroTileTextSize.Tall;
+            this.tileGuide.TileTextFontWeight = MetroFramework.MetroTileTextWeight.Bold;
+            this.tileGuide.UseSelectable = true;
+            this.tileGuide.Click += new System.EventHandler(this.tileGuide_Click);
             // 
             // frmHome
             // 
@@ -192,5 +211,6 @@
         private MetroFramework.Controls.MetroTile tileLog;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel1;
         private MetroFramework.Controls.MetroTile tileSchedule;
+        private MetroFramework.Controls.MetroTile tileGuide;
     }
 }

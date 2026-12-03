@@ -6,12 +6,14 @@ C# DevFramework (N-Layer Architecture) - Gym management desktop (Winform .NET Fr
 - MS SQL Database
 - Role based authentication
 - Event Log
+- Fitness guide: a web page shown in a WebView2 control
 
 ## Packages
 - Entity Framework ORM
 - Fluent Validation
 - Metro Moden UI
 - Ninject (Dependency Injector)
+- Microsoft.Web.WebView2 1.0.864.35 (WebView2 control for WinForms)
 
 ## Run on Windows
 1. Install Visual Studio with the **.NET desktop development** workload. Also tick **.NET Framework 4.7.2 targeting pack** and **SQL Server Express LocalDB**.
@@ -28,6 +30,13 @@ Seeded logins:
 | Ironworks Fitness | admin@ironworks.example.com | admin123 | Full |
 | Ironworks Fitness | coach@ironworks.example.com | coach123 | View authorities and logs, add and edit customers, add schedules |
 | Peak Performance Gym | admin@peak.example.com | admin123 | Full |
+
+### Fitness guide (WebView2)
+After you sign in, click the **FİTNESS REHBERİ** tile on the home screen (middle column, bottom row). It opens the
+`frmFitnessGuide` form (`Gymcim.FormUI/Views/Guide`). That form holds one WebView2 control, `webViewGuide`, placed in
+the designer file. It shows the WHO physical activity fact sheet:
+https://www.who.int/news-room/fact-sheets/detail/physical-activity. **Ana Sayfa** goes back to the home screen. The
+page needs internet access and the Microsoft Edge WebView2 Runtime, which Windows 10 and 11 already include.
 
 ## MS SQL Database
 [db_gymcim.sql](https://github.com/ahm3tcelik/GymcimDesktopFormApp/blob/main/db_gymcim.sql)

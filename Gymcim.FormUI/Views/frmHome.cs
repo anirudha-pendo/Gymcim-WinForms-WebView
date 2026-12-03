@@ -1,5 +1,6 @@
 ﻿using Gymcim.FormUI.Utilities;
 using Gymcim.FormUI.Views.Customers;
+using Gymcim.FormUI.Views.Guide;
 using Gymcim.FormUI.Views.Logs;
 using Gymcim.FormUI.Views.Schedules;
 using Gymcim.FormUI.Views.Settings;
@@ -30,6 +31,11 @@ namespace Gymcim.FormUI.Views
         private void tileLog_Click(object sender, System.EventArgs e)
         {
             NavigationTool.Open(this, new frmLogs());
+        }
+
+        private void tileGuide_Click(object sender, System.EventArgs e)
+        {
+            NavigationTool.Open(this, new frmFitnessGuide());
         }
 
         private void tileLogout_Click(object sender, System.EventArgs e)
