@@ -3,6 +3,7 @@ using Gymcim.Business.DependencyResolvers.Ninject;
 using Gymcim.DataAccess.ValidationRules.FluentValidation;
 using Gymcim.Entities.Concrete;
 using Gymcim.FormUI.Utilities;
+using Pendo.Desktop;
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
@@ -71,6 +72,7 @@ namespace Gymcim.FormUI.Views.Schedules
                     GetDataFromViews();
                     ValidationTool.Validate(new ExerciseValidator(), exercise);
                     exerciseService.Update(exercise, Session.currentUser);
+                    TrackExerciseSaved("update");
                     MessageBox.Show("Egzersiz başarıyla güncellendi.", "Başarılı!");
                     this.Close();
 
@@ -89,6 +91,7 @@ namespace Gymcim.FormUI.Views.Schedules
                     GetDataFromViews();
                     ValidationTool.Validate(new ExerciseValidator(), exercise);
                     exerciseService.Add(exercise, Session.currentUser);
+                    TrackExerciseSaved("create");
                     MessageBox.Show("Egzersiz başarıyla oluşturuldu.", "Başarılı!");
                     this.Close();
                 } catch (Exception ex)
@@ -97,6 +100,21 @@ namespace Gymcim.FormUI.Views.Schedules
                     System.Diagnostics.Debug.WriteLine(ex.StackTrace);
                 }
             }
+        }
+
+        // Track an exercise saved after parsing, validation, and the permission check pass.
+        private void TrackExerciseSaved(string operation)
+        {
+            PendoSdk.Track("exercise_saved", new Dictionary<string, object>
+            {
+                { "operation", operation },
+                { "schedule_id", exercise.ScheduleID },
+                { "exercise_id", exercise.ExerciseID },
+                { "part_id", exercise.PartID },
+                { "exercise_day", exercise.ExerciseDay },
+                { "exercise_set", exercise.ExerciseSet },
+                { "exercise_rep", exercise.ExerciseRep }
+            });
         }
 
         private void btnClose_Click(object sender, EventArgs e)

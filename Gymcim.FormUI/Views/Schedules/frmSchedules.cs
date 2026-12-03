@@ -3,6 +3,7 @@ using Gymcim.Business.DependencyResolvers.Ninject;
 using Gymcim.Business.Utilities;
 using Gymcim.Entities.Concrete;
 using Gymcim.FormUI.Utilities;
+using Pendo.Desktop;
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
@@ -13,10 +14,16 @@ namespace Gymcim.FormUI.Views.Schedules
     {
         IScheduleService scheduleService;
         List<Schedule> schedules;
+        // Waits for typing to pause so workout_program_search_completed fires once per search.
+        private readonly Timer searchTrackTimer = new Timer { Interval = 1000 };
+        private int pendingSearchQueryLength;
+        private int pendingSearchResultsCount;
         public frmSchedules()
         {
             InitializeComponent();
             scheduleService = InstanceFactory.GetInstance<IScheduleService>();
+            searchTrackTimer.Tick += searchTrackTimer_Tick;
+            FormClosed += (s, e) => searchTrackTimer.Dispose();
             BlockUnauthorizedViews();
         }
         private void BlockUnauthorizedViews()
@@ -51,6 +58,7 @@ namespace Gymcim.FormUI.Views.Schedules
 
         private void tbxSearch_TextChanged(object sender, System.EventArgs e)
         {
+            searchTrackTimer.Stop();
             if(tbxSearch.Text.Trim() == "")
             {
                 LoadSchedules(scheduleService.GetAll(Session.currentUser));
@@ -58,7 +66,23 @@ namespace Gymcim.FormUI.Views.Schedules
             else
             {
                 LoadSchedules(scheduleService.SearchByNameAndDesc(tbxSearch.Text.Trim()));
+
+                pendingSearchQueryLength = tbxSearch.Text.Trim().Length;
+                pendingSearchResultsCount = schedules.Count;
+                searchTrackTimer.Start();
             }
+        }
+
+        private void searchTrackTimer_Tick(object sender, EventArgs e)
+        {
+            searchTrackTimer.Stop();
+
+            // Track a workout program search once typing pauses.
+            PendoSdk.Track("workout_program_search_completed", new Dictionary<string, object>
+            {
+                { "query_length", pendingSearchQueryLength },
+                { "results_count", pendingSearchResultsCount }
+            });
         }
 
         private void dgvSchedules_CellClick(object sender, System.Windows.Forms.DataGridViewCellEventArgs e)
@@ -84,6 +108,13 @@ namespace Gymcim.FormUI.Views.Schedules
                     try
                     {
                         scheduleService.Delete(schedule, Session.currentUser);
+
+                        // Track a workout program removed after the user confirms the deletion.
+                        PendoSdk.Track("workout_program_deleted", new Dictionary<string, object>
+                        {
+                            { "schedule_id", schedule.ScheduleID }
+                        });
+
                         MessageBox.Show("Program başarıyla silindi!", "Başarılı!");
                     } catch (Exception ex)
                     {

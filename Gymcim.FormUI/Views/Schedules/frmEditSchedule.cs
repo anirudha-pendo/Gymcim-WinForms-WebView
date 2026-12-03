@@ -3,6 +3,7 @@ using Gymcim.Business.DependencyResolvers.Ninject;
 using Gymcim.Business.Utilities;
 using Gymcim.Entities.Concrete;
 using Gymcim.FormUI.Utilities;
+using Pendo.Desktop;
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
@@ -102,6 +103,17 @@ namespace Gymcim.FormUI.Views.Schedules
                 try
                 {
                     exerciseService.Delete(ex, Session.currentUser);
+
+                    // Track an exercise removed from the program after the user confirms the deletion.
+                    PendoSdk.Track("exercise_deleted", new Dictionary<string, object>
+                    {
+                        { "schedule_id", schedule.ScheduleID },
+                        { "exercise_id", ex.ExerciseID },
+                        { "part_id", ex.PartID },
+                        { "exercise_day", ex.ExerciseDay },
+                        { "remaining_exercise_count", exercises.Count - 1 }
+                    });
+
                     MessageBox.Show("Egzersiz başarıyla silindi!", "Başarılı!");
                     lvlExercises.Items.RemoveAt(lvlExercises.SelectedItems[0].Index);
                 }

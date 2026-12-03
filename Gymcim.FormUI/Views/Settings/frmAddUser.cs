@@ -4,7 +4,9 @@ using Gymcim.Business.Utilities;
 using Gymcim.DataAccess.ValidationRules.FluentValidation;
 using Gymcim.Entities.Concrete;
 using Gymcim.FormUI.Utilities;
+using Pendo.Desktop;
 using System;
+using System.Collections.Generic;
 using System.Text;
 using System.Windows.Forms;
 
@@ -115,6 +117,7 @@ namespace Gymcim.FormUI.Views.Settings
             {
                 ValidationTool.Validate(new UserValidator(), user);
                 userService.Update(user, Session.currentUser);
+                TrackStaffMemberSaved("update");
                 MessageBox.Show("Yetkili başarıyla güncellendi!", "Başarılı!");
                 this.Close();
             }
@@ -123,12 +126,28 @@ namespace Gymcim.FormUI.Views.Settings
                 MessageBox.Show(ex.Message, "Hata!");
             }
         }
+        // Track a staff member saved after validation and the immunity and permission checks pass.
+        private void TrackStaffMemberSaved(string operation)
+        {
+            string accessFlags = user.AccessFlags ?? "";
+            PendoSdk.Track("staff_member_saved", new Dictionary<string, object>
+            {
+                { "operation", operation },
+                { "user_id", user.UserID },
+                { "gym_id", user.GymID },
+                { "access_flags", accessFlags },
+                { "permission_count", accessFlags.Length },
+                { "has_unlimited_access", accessFlags.Contains(PermissionHelper.unlimitedAccess) },
+                { "has_immunity", accessFlags.Contains(PermissionHelper.immunity) }
+            });
+        }
         private void createUser()
         {
             try
             {
                 ValidationTool.Validate(new UserValidator(), user);
                 userService.Add(user, Session.currentUser);
+                TrackStaffMemberSaved("create");
                 MessageBox.Show("Yetkili başarıyla eklendi!", "Başarılı!");
                 this.Close();
             }

@@ -3,7 +3,9 @@ using Gymcim.Business.DependencyResolvers.Ninject;
 using Gymcim.DataAccess.ValidationRules.FluentValidation;
 using Gymcim.Entities.Concrete;
 using Gymcim.FormUI.Utilities;
+using Pendo.Desktop;
 using System;
+using System.Collections.Generic;
 
 namespace Gymcim.FormUI.Views.Customers
 {
@@ -76,6 +78,16 @@ namespace Gymcim.FormUI.Views.Customers
             {
                 ValidationTool.Validate(new StatisticValidator(), statistic);
                 statisticService.Update(statistic, Session.currentUser);
+
+                // Track an updated measurement record.
+                PendoSdk.Track("customer_measurement_saved", new Dictionary<string, object>
+                {
+                    { "operation", "update" },
+                    { "customer_id", customer.CustomerID },
+                    { "statistic_id", statistic.StatisticID },
+                    { "statistic_date", statistic.StatisticDate }
+                });
+
                 System.Windows.Forms.MessageBox.Show("İstatistik başarıyla güncellendi!", "Başarılı!");
                 this.Close();
 
@@ -93,6 +105,16 @@ namespace Gymcim.FormUI.Views.Customers
                 statistic.Customer = null;
                 ValidationTool.Validate(new StatisticValidator(), statistic);
                 statisticService.Add(statistic, Session.currentUser);
+
+                // Track a new measurement record.
+                PendoSdk.Track("customer_measurement_saved", new Dictionary<string, object>
+                {
+                    { "operation", "create" },
+                    { "customer_id", customer.CustomerID },
+                    { "statistic_id", statistic.StatisticID },
+                    { "statistic_date", statistic.StatisticDate }
+                });
+
                 System.Windows.Forms.MessageBox.Show("İstatistik başarıyla eklendi!", "Başarılı!");
                 this.Close();
 

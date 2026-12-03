@@ -4,6 +4,8 @@ using Gymcim.Business.DependencyResolvers.Ninject;
 using Gymcim.Entities.Concrete;
 using Gymcim.FormUI.Utilities;
 using MetroFramework;
+using Pendo.Desktop;
+using System.Collections.Generic;
 
 namespace Gymcim.FormUI.Views
 {
@@ -30,10 +32,26 @@ namespace Gymcim.FormUI.Views
             {
                 Session.currentUser = user;
                 Session.currentGym = user.Gym;
+
+                // Track a successful sign-in before the home form opens.
+                PendoSdk.Track("sign_in_completed", new Dictionary<string, object>
+                {
+                    { "success", true },
+                    { "gym_id", user.GymID },
+                    { "user_id", user.UserID },
+                    { "access_flags", user.AccessFlags }
+                });
+
                 NavigationTool.Open(this, new frmHome());
             }
             else
             {
+                // Track a sign-in attempt with credentials that don't match a user.
+                PendoSdk.Track("sign_in_completed", new Dictionary<string, object>
+                {
+                    { "success", false }
+                });
+
                 MetroMessageBox.Show(this,
                     "Bu bilgilere ait bir kullanıcı bulunamadı.", 
                     "Hata!", 

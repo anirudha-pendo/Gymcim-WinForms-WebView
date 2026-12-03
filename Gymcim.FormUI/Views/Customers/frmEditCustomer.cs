@@ -4,6 +4,7 @@ using Gymcim.Business.Utilities;
 using Gymcim.DataAccess.ValidationRules.FluentValidation;
 using Gymcim.Entities.Concrete;
 using Gymcim.FormUI.Utilities;
+using Pendo.Desktop;
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
@@ -18,10 +19,12 @@ namespace Gymcim.FormUI.Views.Customers
         private IScheduleService scheduleService;
         private IStatisticService statisticService;
         private ICustomerService customerService;
+        private int savedScheduleId;
         public frmEditCustomer(Customer customer)
         {
             InitializeComponent();
             this.customer = customer;
+            savedScheduleId = customer.ScheduleID;
             scheduleService = InstanceFactory.GetInstance<IScheduleService>();
             statisticService = InstanceFactory.GetInstance<IStatisticService>();
             customerService = InstanceFactory.GetInstance<ICustomerService>();
@@ -113,6 +116,16 @@ namespace Gymcim.FormUI.Views.Customers
                 try
                 {
                     statisticService.Delete(st, Session.currentUser);
+
+                    // Track a measurement record removed after the user confirms the deletion.
+                    PendoSdk.Track("customer_measurement_deleted", new Dictionary<string, object>
+                    {
+                        { "customer_id", customer.CustomerID },
+                        { "statistic_id", st.StatisticID },
+                        { "statistic_date", st.StatisticDate },
+                        { "remaining_measurement_count", stats.Count - 1 }
+                    });
+
                     lvlStats.Items.RemoveAt(lvlStats.SelectedItems[0].Index);
                     MessageBox.Show("İstatistik başarıyla silindi!", "Başarılı!");
                 } catch (Exception ex)
@@ -135,6 +148,17 @@ namespace Gymcim.FormUI.Views.Customers
             {
                 ValidationTool.Validate(new CustomerValidator(), customer);
                 customerService.Update(customer, Session.currentUser);
+
+                // Track a customer update that passed validation and the permission check.
+                PendoSdk.Track("customer_updated", new Dictionary<string, object>
+                {
+                    { "customer_id", customer.CustomerID },
+                    { "schedule_id", customer.ScheduleID },
+                    { "schedule_changed", customer.ScheduleID != savedScheduleId },
+                    { "duration", customer.Duration }
+                });
+                savedScheduleId = customer.ScheduleID;
+
                 MessageBox.Show("Müşteri bilgileri başarıyla güncellendi!", "Başarılı!");
 
             }

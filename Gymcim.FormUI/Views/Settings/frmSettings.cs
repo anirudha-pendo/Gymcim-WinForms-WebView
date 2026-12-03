@@ -3,6 +3,7 @@ using Gymcim.Business.DependencyResolvers.Ninject;
 using Gymcim.Business.Utilities;
 using Gymcim.Entities.Concrete;
 using Gymcim.FormUI.Utilities;
+using Pendo.Desktop;
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
@@ -82,6 +83,16 @@ namespace Gymcim.FormUI.Views.Settings
                 try
                 {
                     userService.Delete(user, Session.currentUser);
+
+                    // Track a staff member removed after the user confirms the deletion.
+                    PendoSdk.Track("staff_member_deleted", new Dictionary<string, object>
+                    {
+                        { "deleted_user_id", user.UserID },
+                        { "gym_id", user.GymID },
+                        { "deleted_user_access_flags", user.AccessFlags },
+                        { "remaining_staff_count", authorities.Count - 1 }
+                    });
+
                     MessageBox.Show("Yetkili başarıyla silindi!", "Başarılı!");
                     lvlAuthorities.Items.RemoveAt(lvlAuthorities.SelectedItems[0].Index);
                 }
@@ -121,10 +132,20 @@ namespace Gymcim.FormUI.Views.Settings
                 };
                 user.UserPassword = tbxPassword2.Text.Trim() != "" ? 
                     tbxPassword2.Text.Trim() : Session.currentUser.UserPassword;
+                bool passwordChanged = user.UserPassword != Session.currentUser.UserPassword;
                
                 try
                 {
                     userService.Update(user, Session.currentUser);
+
+                    // Track the signed-in user's own account details saved.
+                    PendoSdk.Track("account_details_updated", new Dictionary<string, object>
+                    {
+                        { "user_id", user.UserID },
+                        { "gym_id", user.GymID },
+                        { "password_changed", passwordChanged }
+                    });
+
                     MessageBox.Show("Bilgileriniz başarıyla güncellendi.", "Başarılı!");
                     
                     tbxPassword.Text = "";

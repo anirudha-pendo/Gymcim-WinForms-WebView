@@ -3,7 +3,9 @@ using Gymcim.Business.DependencyResolvers.Ninject;
 using Gymcim.DataAccess.ValidationRules.FluentValidation;
 using Gymcim.Entities.Concrete;
 using Gymcim.FormUI.Utilities;
+using Pendo.Desktop;
 using System;
+using System.Collections.Generic;
 using System.Windows.Forms;
 
 namespace Gymcim.FormUI.Views.Schedules
@@ -32,6 +34,14 @@ namespace Gymcim.FormUI.Views.Schedules
             {
                 ValidationTool.Validate(new ScheduleValidator(), schedule);
                 scheduleService.Add(schedule, Session.currentUser);
+
+                // Track a workout program saved after validation and the permission check pass.
+                PendoSdk.Track("workout_program_created", new Dictionary<string, object>
+                {
+                    { "schedule_id", schedule.ScheduleID },
+                    { "has_description", !string.IsNullOrEmpty(schedule.ScheduleDesc) }
+                });
+
                 MessageBox.Show("Çalışma Programı başarıyla oluşturuldu.", "Başarılı!");
                 this.Close();
 
