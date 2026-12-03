@@ -4,6 +4,7 @@ using Gymcim.Business.Utilities;
 using Gymcim.DataAccess.ValidationRules.FluentValidation;
 using Gymcim.Entities.Concrete;
 using Gymcim.FormUI.Utilities;
+using Pendo.Desktop;
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
@@ -113,6 +114,13 @@ namespace Gymcim.FormUI.Views.Customers
                 try
                 {
                     statisticService.Delete(st, Session.currentUser);
+                    // Track a body measurement that was deleted after the visitor confirmed.
+                    PendoSdk.Track("body_measurement_deleted", new Dictionary<string, object>
+                    {
+                        { "CustomerID", customer.CustomerID },
+                        { "StatisticID", st.StatisticID },
+                        { "StatisticDate", st.StatisticDate }
+                    });
                     lvlStats.Items.RemoveAt(lvlStats.SelectedItems[0].Index);
                     MessageBox.Show("İstatistik başarıyla silindi!", "Başarılı!");
                 } catch (Exception ex)
@@ -130,11 +138,20 @@ namespace Gymcim.FormUI.Views.Customers
 
         private void btnSave_Click(object sender, EventArgs e)
         {
+            int previousScheduleId = customer.ScheduleID;
             GetDataFromViews();
             try
             {
                 ValidationTool.Validate(new CustomerValidator(), customer);
                 customerService.Update(customer, Session.currentUser);
+                // Track a customer record that was updated successfully.
+                PendoSdk.Track("customer_updated", new Dictionary<string, object>
+                {
+                    { "CustomerID", customer.CustomerID },
+                    { "ScheduleID", customer.ScheduleID },
+                    { "Duration", customer.Duration },
+                    { "schedule_changed", customer.ScheduleID != previousScheduleId }
+                });
                 MessageBox.Show("Müşteri bilgileri başarıyla güncellendi!", "Başarılı!");
 
             }

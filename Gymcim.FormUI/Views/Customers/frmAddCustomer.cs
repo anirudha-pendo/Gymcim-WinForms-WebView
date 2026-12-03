@@ -3,6 +3,7 @@ using Gymcim.Business.DependencyResolvers.Ninject;
 using Gymcim.DataAccess.ValidationRules.FluentValidation;
 using Gymcim.Entities.Concrete;
 using Gymcim.FormUI.Utilities;
+using Pendo.Desktop;
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
@@ -58,6 +59,13 @@ namespace Gymcim.FormUI.Views.Customers
                 ValidationTool.Validate(new CustomerValidator(), customer);
                 clearForm();
                 customerService.Add(customer, Session.currentUser);
+                // Track a customer record that was saved successfully.
+                PendoSdk.Track("customer_created", new Dictionary<string, object>
+                {
+                    { "ScheduleID", customer.ScheduleID },
+                    { "Duration", customer.Duration },
+                    { "StarterDate", customer.StarterDate }
+                });
                 MessageBox.Show("'" + customer.CustomerName + " " + customer.CustomerSurname + "' başarıyla eklendi.", "Başarılı!");
 
             } catch (Exception exception)

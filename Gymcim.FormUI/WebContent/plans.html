@@ -42,13 +42,19 @@
   </main>
   <script>
     var message = document.getElementById("message");
+    var selectedPlan = null;
     document.querySelectorAll("button.choose").forEach(function (button) {
       button.addEventListener("click", function () {
+        selectedPlan = button.dataset.plan;
         message.textContent = "You chose the " + button.dataset.plan + " plan.";
       });
     });
     document.getElementById("signup").addEventListener("submit", function (event) {
       event.preventDefault();
+      // Track a plan inquiry that passed validation. The name and e-mail are never sent.
+      pendo.track("plan_inquiry_submitted", {
+        selected_plan: selectedPlan || "none",
+      });
       message.textContent = "Thanks, " + document.getElementById("name").value + ". We will e-mail you soon.";
     });
   </script>
