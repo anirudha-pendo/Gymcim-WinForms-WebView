@@ -50,6 +50,12 @@ namespace Gymcim.FormUI.Views
             }
             else
             {
+                // Track a failed sign-in attempt. Only flags are sent, never the email or password.
+                PendoSdk.Track("login_failed", new Dictionary<string, object>
+                {
+                    { "email_provided", tbxEmail.Text.Trim() != "" },
+                    { "password_provided", tbxPassword.Text.Trim() != "" }
+                });
                 MetroMessageBox.Show(this,
                     "Bu bilgilere ait bir kullanıcı bulunamadı.", 
                     "Hata!", 

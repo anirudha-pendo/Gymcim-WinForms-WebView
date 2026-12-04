@@ -3,6 +3,7 @@ using Gymcim.Business.DependencyResolvers.Ninject;
 using Gymcim.Business.Utilities;
 using Gymcim.Entities.Concrete;
 using Gymcim.FormUI.Utilities;
+using Pendo.Desktop;
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
@@ -82,6 +83,12 @@ namespace Gymcim.FormUI.Views.Settings
                 try
                 {
                     userService.Delete(user, Session.currentUser);
+                    // Track a staff user that was deleted after the visitor confirmed.
+                    PendoSdk.Track("staff_user_deleted", new Dictionary<string, object>
+                    {
+                        { "deleted_user_id", user.UserID },
+                        { "GymID", user.GymID }
+                    });
                     MessageBox.Show("Yetkili başarıyla silindi!", "Başarılı!");
                     lvlAuthorities.Items.RemoveAt(lvlAuthorities.SelectedItems[0].Index);
                 }
@@ -121,10 +128,22 @@ namespace Gymcim.FormUI.Views.Settings
                 };
                 user.UserPassword = tbxPassword2.Text.Trim() != "" ? 
                     tbxPassword2.Text.Trim() : Session.currentUser.UserPassword;
+
+                // Only flags are sent, never the account values themselves.
+                bool passwordChanged = user.UserPassword != Session.currentUser.UserPassword;
+                bool usernameChanged = user.UserName != Session.currentUser.UserName;
+                bool emailChanged = user.UserMail != Session.currentUser.UserMail;
                
                 try
                 {
                     userService.Update(user, Session.currentUser);
+                    // Track the signed-in staff member's own account details being updated.
+                    PendoSdk.Track("account_details_updated", new Dictionary<string, object>
+                    {
+                        { "password_changed", passwordChanged },
+                        { "username_changed", usernameChanged },
+                        { "email_changed", emailChanged }
+                    });
                     MessageBox.Show("Bilgileriniz başarıyla güncellendi.", "Başarılı!");
                     
                     tbxPassword.Text = "";

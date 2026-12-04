@@ -4,7 +4,9 @@ using Gymcim.Business.Utilities;
 using Gymcim.DataAccess.ValidationRules.FluentValidation;
 using Gymcim.Entities.Concrete;
 using Gymcim.FormUI.Utilities;
+using Pendo.Desktop;
 using System;
+using System.Collections.Generic;
 using System.Text;
 using System.Windows.Forms;
 
@@ -109,12 +111,26 @@ namespace Gymcim.FormUI.Views.Settings
                 }
             }
         }
+        // Track a staff user that was saved successfully, with the permissions granted.
+        // Each permission is one character in AccessFlags.
+        private void TrackStaffUserSaved(string operation)
+        {
+            PendoSdk.Track("staff_user_saved", new Dictionary<string, object>
+            {
+                { "operation", operation },
+                { "GymID", user.GymID },
+                { "permission_count", user.AccessFlags.Length },
+                { "AccessFlags", user.AccessFlags },
+                { "has_unlimited_access", user.AccessFlags.Contains(PermissionHelper.unlimitedAccess) }
+            });
+        }
         private void updateUser()
         {
             try
             {
                 ValidationTool.Validate(new UserValidator(), user);
                 userService.Update(user, Session.currentUser);
+                TrackStaffUserSaved("update");
                 MessageBox.Show("Yetkili başarıyla güncellendi!", "Başarılı!");
                 this.Close();
             }
@@ -129,6 +145,7 @@ namespace Gymcim.FormUI.Views.Settings
             {
                 ValidationTool.Validate(new UserValidator(), user);
                 userService.Add(user, Session.currentUser);
+                TrackStaffUserSaved("create");
                 MessageBox.Show("Yetkili başarıyla eklendi!", "Başarılı!");
                 this.Close();
             }
